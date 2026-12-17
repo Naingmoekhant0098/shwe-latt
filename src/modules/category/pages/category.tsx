@@ -1,19 +1,17 @@
 import DataTable from "../components/table";
-import Header from "../components/header";
 import Breadcrumb from "../components/breadcrumb";
-import { Input, Space } from "antd";
+import { Space } from "antd";
 import { useDrawCategoryController } from "../hooks/useCustomerController";
 import CreateEditModel from "../components/model/create-edit";
-import { Search } from "lucide-react";
 
 function Category() {
   const {
-    drawCategories,
+    drawCategoryList,
     isLoading,
     totalItems,
     currentPage,
     perPage,
-
+    handleDelete,
     handlePageChange,
   } = useDrawCategoryController();
   const breadCrumbData = [
@@ -43,7 +41,8 @@ function Category() {
 
       {
         <DataTable
-          data={drawCategories?.drawCategories || []}
+          data={drawCategoryList || []}
+          onDelete={handleDelete}
           isLoading={isLoading}
           pagination={{
             current: currentPage,

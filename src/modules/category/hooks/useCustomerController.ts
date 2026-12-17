@@ -6,7 +6,7 @@ import {
   useUpdateUser,
 } from "./useQuaries";
 import { showDeleteDoctorConfirm } from "../components/delete_confirm";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import type { DrawRequest, DrawResponse } from "../type";
 
@@ -29,12 +29,44 @@ export const useDrawCategoryController = () => {
   };
 
   const { data: drawCategories, isLoading } = useGetUsers(params);
-  const totalItems = drawCategories?.meta?.total || 0;
   const navigate = useNavigate();
+
+  // The live backend (GET /draw-category) returns ALL draws as
+  // { drawCategories: [...] } with no `meta` and ignores page/limit.
+  // Fall back to the array length for the total — otherwise total is 0,
+  // the pager renders 0 pages, and only the first page of items is reachable.
+  const drawCategoryList: any[] = Array.isArray(drawCategories?.drawCategories)
+    ? drawCategories.drawCategories
+    : Array.isArray(drawCategories?.data)
+      ? drawCategories.data
+      : [];
+  const totalItems =
+    drawCategories?.meta?.total ??
+    (drawCategories as any)?.pagination?.total ??
+    drawCategoryList.length;
+
+  // Keep the current page in range (e.g. after deleting the last item
+  // on a page). Only clamp once a response is present, so a refetch
+  // triggered by a page change does not bounce the user back to page 1.
+  useEffect(() => {
+    if (!drawCategories) return;
+    const maxPage = Math.max(1, Math.ceil(totalItems / perPage));
+    if (currentPage > maxPage) setCurrentPage(maxPage);
+  }, [drawCategories, totalItems, perPage, currentPage]);
 
   const handlePageChange = (page: number, pageSize: number) => {
     setCurrentPage(page);
     setPerPage(pageSize);
+  };
+
+  const handleSearch = (value: string) => {
+    setSearch(value);
+    setCurrentPage(1);
+  };
+
+  const handleDate = (value: string) => {
+    setDate(value);
+    setCurrentPage(1);
   };
 
   const handleDelete = (record: any) => {
@@ -81,6 +113,7 @@ export const useDrawCategoryController = () => {
     handleDetail,
     handleEdit,
     drawCategories,
+    drawCategoryList,
     isLoading,
     totalItems,
     currentPage,
@@ -91,8 +124,8 @@ export const useDrawCategoryController = () => {
     updateLoading,
     handleCreate,
     createLoading,
-    setSearch,
-    setDate,
+    setSearch: handleSearch,
+    setDate: handleDate,
   };
 };
 

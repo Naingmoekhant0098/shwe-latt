@@ -5,12 +5,10 @@ import {
   DeleteOutlined,
 } from "@ant-design/icons";
 import CreateEditModel from "../model/create-edit";
-import { useDrawCategoryController } from "../../hooks/useCustomerController";
 
 const { Text } = Typography;
 
-function DataGrid({ data = [], isLoading, pagination }) {
-  const { handleDelete } = useDrawCategoryController();
+function DataGrid({ data = [], isLoading, pagination, onDelete }: any) {
 
   const gridData = data.map((category) => ({
     key: category.id || category._id,
@@ -23,7 +21,7 @@ function DataGrid({ data = [], isLoading, pagination }) {
         loading={isLoading}
         dataSource={gridData}
         grid={{ gutter: 12, xs: 2, sm: 2, md: 2, lg: 5, xl: 5 }}
-        pagination={{ ...pagination, align: "center", showSizeChanger: false }}
+        pagination={{ ...pagination, align: "center" }}
         renderItem={(item) => (
           <List.Item>
            <div className="bg-white rounded-3xl border border-slate-200  transition-all duration-300 p-5 flex flex-col items-center text-center">
@@ -52,7 +50,7 @@ function DataGrid({ data = [], isLoading, pagination }) {
     <CreateEditModel record={item} type="edit" />
     
       <Button 
-       onClick={() => handleDelete?.(item)}
+       onClick={() => onDelete?.(item)}
         danger 
         type="text" 
         className="hover:bg-red-50" 
