@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shwe Latt — Project Report</title>
+<style>
+  :root{
+    --gold:#B88E3C; --gold-dark:#96702B; --ink:#1e293b; --muted:#64748b;
+    --line:#e2e8f0; --bg:#f4f5f7; --card:#ffffff;
+    --crit:#dc2626; --high:#ea580c; --med:#ca8a04; --low:#0284c7; --ok:#16a34a;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  body{font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif; background:var(--bg); color:var(--ink); font-size:14.5px; line-height:1.55}
+  .wrap{max-width:1000px; margin:0 auto; padding:28px 20px 60px}
+
+  /* Header */
+  .hero{background:linear-gradient(120deg,#1e293b 0%,#334155 70%,var(--gold-dark) 130%); color:#fff; border-radius:16px; padding:32px 36px; box-shadow:0 10px 30px rgba(30,41,59,.18)}
+  .hero .brand{display:flex; align-items:center; gap:14px}
+  .hero .logo{width:52px;height:52px;border-radius:14px;background:var(--gold);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;color:#fff;flex:none}
+  .hero h1{font-size:26px; letter-spacing:.5px}
+  .hero .sub{color:#cbd5e1; font-size:14px}
+  .hero-meta{display:flex; flex-wrap:wrap; gap:8px 22px; margin-top:18px; font-size:13px; color:#cbd5e1}
+  .hero-meta b{color:#fff}
+  .badge{display:inline-block; padding:2px 10px; border-radius:999px; font-size:12px; font-weight:600}
+  .badge.ok{background:#14532d; color:#86efac}
+  .badge.warn{background:#713f12; color:#fde68a}
+
+  /* KPI cards */
+  .kpis{display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:12px; margin-top:16px}
+  .kpi{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; text-align:center}
+  .kpi .num{font-size:24px; font-weight:700; color:var(--ink)}
+  .kpi .num.gold{color:var(--gold-dark)} .kpi .num.red{color:var(--crit)} .kpi .num.green{color:var(--ok)}
+  .kpi .lbl{font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.4px; margin-top:2px}
+
+  section{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:26px 30px; margin-top:16px}
+  h2{font-size:18px; margin-bottom:12px; display:flex; align-items:center; gap:10px}
+  h2::before{content:""; width:4px; height:20px; background:var(--gold); border-radius:2px; flex:none}
+  h3{font-size:15px; margin:18px 0 8px}
+  p{color:#334155}
+  table{width:100%; border-collapse:collapse; font-size:13.5px; margin-top:6px}
+  th{text-align:left; color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.4px; padding:8px 10px; border-bottom:2px solid var(--line)}
+  td{padding:9px 10px; border-bottom:1px solid var(--line); vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  code{background:#f1f5f9; padding:1px 6px; border-radius:6px; font-size:12.5px; font-family:ui-monospace,Menlo,monospace}
+  .muted{color:var(--muted); font-size:13px}
+
+  /* bar chart */
+  .bar-row{display:grid; grid-template-columns:110px 1fr 60px; align-items:center; gap:10px; margin:6px 0; font-size:13px}
+  .bar-track{background:#f1f5f9; border-radius:6px; height:16px; overflow:hidden}
+  .bar-fill{height:100%; background:linear-gradient(90deg,var(--gold),#d4af5f); border-radius:6px}
+  .bar-row .val{text-align:right; color:var(--muted); font-variant-numeric:tabular-nums}
+
+  /* flow diagram */
+  .flow{display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:10px}
+  .flow .box{background:#f8fafc; border:1px solid var(--line); border-top:3px solid var(--gold); border-radius:10px; padding:10px 14px; font-size:13px}
+  .flow .box b{display:block; font-size:13.5px}
+  .flow .box span{color:var(--muted); font-size:12px}
+  .flow .arrow{color:var(--gold-dark); font-weight:700}
+
+  /* severity */
+  .sev{font-size:11px; font-weight:700; padding:2px 9px; border-radius:999px; white-space:nowrap}
+  .sev.crit{background:#fee2e2; color:var(--crit)} .sev.high{background:#ffedd5; color:var(--high)}
+  .sev.med{background:#fef9c3; color:var(--med)} .sev.low{background:#e0f2fe; color:var(--low)}
+  .filters{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px}
+  .filters button{border:1px solid var(--line); background:#fff; padding:6px 14px; border-radius:999px; cursor:pointer; font-size:13px; font-weight:600; color:var(--muted)}
+  .filters button.active{background:var(--ink); color:#fff; border-color:var(--ink)}
+
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:16px}
+  @media(max-width:720px){.grid2{grid-template-columns:1fr} .hero{padding:24px} section{padding:20px}}
+  .stat-list{list-style:none}
+  .stat-list li{display:flex; justify-content:space-between; padding:7px 0; border-bottom:1px solid var(--line); font-size:13.5px}
+  .stat-list li:last-child{border-bottom:none}
+  .stat-list .r{font-weight:700; color:var(--crit)} .stat-list .g{font-weight:700; color:var(--ok)}
+
+  .phase{border:1px solid var(--line); border-radius:12px; padding:16px 18px; margin-top:10px}
+  .phase h4{font-size:14px; margin-bottom:6px}
+  .phase .when{float:right; font-size:12px; color:var(--muted); font-weight:600}
+  .phase ul{margin-left:18px; color:#334155; font-size:13.5px}
+  footer{text-align:center; color:var(--muted); font-size:12.5px; margin-top:22px}
+  .print-btn{position:fixed; right:20px; bottom:20px; background:var(--gold); color:#fff; border:none; padding:12px 20px; border-radius:999px; font-size:14px; font-weight:600; cursor:pointer; box-shadow:0 6px 18px rgba(0,0,0,.25)}
+  .print-btn:hover{background:var(--gold-dark)}
+  @media print{ .print-btn,.filters{display:none} body{background:#fff} .wrap{max-width:none; padding:0} section,.hero{box-shadow:none; break-inside:avoid} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="hero">
+    <div class="brand">
+      <div class="logo">S</div>
+      <div>
+        <h1>Shwe Latt — Project Report</h1>
+        <div class="sub">Thai Agent Lottery · Admin Dashboard (Frontend)</div>
+      </div>
+    </div>
+    <div class="hero-meta">
+      <span>Report date: <b>18 December 2026</b></span>
+      <span>Scope: <b>Frontend only</b> (<code style="background:rgba(255,255,255,.15);color:#fff">frontend/</code>)</span>
+      <span>Branch: <b>main</b></span>
+      <span>Status: <span class="badge ok">✓ Build passing</span> <span class="badge warn">Cleanup needed</span></span>
+    </div>
+  </header>
+
+  <!-- KPIs -->
+  <div class="kpis">
+    <div class="kpi"><div class="num">10,038</div><div class="lbl">Lines TS / TSX</div></div>
+    <div class="kpi"><div class="num">105</div><div class="lbl">Source files</div></div>
+    <div class="kpi"><div class="num gold">7</div><div class="lbl">Feature modules</div></div>
+    <div class="kpi"><div class="num gold">13</div><div class="lbl">Routes</div></div>
+    <div class="kpi"><div class="num green">✓ Pass</div><div class="lbl">Production build</div></div>
+    <div class="kpi"><div class="num red">189</div><div class="lbl">Lint problems</div></div>
+    <div class="kpi"><div class="num">24</div><div class="lbl">Git commits</div></div>
+    <div class="kpi"><div class="num red">0</div><div class="lbl">Automated tests</div></div>
+  </div>
+
+  <!-- EXEC SUMMARY -->
+  <section>
+    <h2>Executive summary</h2>
+    <p>
+      <b>Shwe Latt</b> is an internal admin dashboard for managing a Thai lottery agency network.
+      Staff use it to manage agents, issue and transfer lottery tickets, record draw results,
+      check winning tickets, and export ticket reports to Excel. The interface is in Myanmar and
+      is built mobile-first for field/admin use (barcode ticket scanning included).
+    </p>
+    <p style="margin-top:10px">
+      The application is <b>functionally complete and builds successfully</b>, with a consistent
+      feature-module structure. The main risks are not functional but <b>technical debt</b>:
+      an environment-configuration bug that always selects the production API URL, 48 stale
+      generated <code>.js</code> files tracked alongside sources, two undeclared dependencies,
+      leftover code from the template this project was scaffolded from (a doctor/clinic app),
+      and 189 lint errors dominated by untyped <code>any</code> usage. A short cleanup phase
+      (estimated 2–4 days) would bring the codebase to a safe, maintainable state.
+    </p>
+  </section>
+
+  <!-- STACK -->
+  <section>
+    <h2>Technology stack</h2>
+    <table>
+      <tr><th style="width:22%">Layer</th><th>Choice</th><th style="width:16%">Version</th></tr>
+      <tr><td>Framework</td><td>React + TypeScript (React Compiler enabled)</td><td>React 19.2 · TS 6.0</td></tr>
+      <tr><td>Build tool</td><td>Vite (Rolldown) + Babel React Compiler preset</td><td>Vite 8.0</td></tr>
+      <tr><td>UI library</td><td>Ant Design, gold theme (<code>#B88E3C</code>), Poppins font</td><td>antd 6.3</td></tr>
+      <tr><td>Styling</td><td>Tailwind CSS</td><td>4.3</td></tr>
+      <tr><td>Routing</td><td>React Router (lazy-loaded pages)</td><td>7.15</td></tr>
+      <tr><td>Server state</td><td>TanStack Query + Axios (cookie token)</td><td>Query 5.100 · Axios 1.16</td></tr>
+      <tr><td>Special features</td><td><code>html5-qrcode</code> barcode scanning · <code>xlsx</code> Excel export</td><td>—</td></tr>
+      <tr><td>Backend API</td><td>Separate service expected at <code>localhost:3000/api</code></td><td>Not in this repo</td></tr>
+    </table>
+    <p class="muted" style="margin-top:8px">Dependencies: 13 runtime · 17 dev. No state-management library beyond TanStack Query; no test framework installed.</p>
+  </section>
+
+  <!-- MODULES -->
+  <section>
+    <h2>Feature modules</h2>
+    <table>
+      <tr><th>Module</th><th>Routes</th><th>Purpose</th><th style="width:13%">Status</th></tr>
+      <tr><td><b>dashboard</b></td><td><code>/</code>, <code>/detail</code>, <code>/see_winner</code>, <code>/check_winner</code></td><td>Draw results tab, result detail, view/check lottery winners per draw &amp; agent</td><td>Active</td></tr>
+      <tr><td><b>tickets</b></td><td><code>/tickets</code>, <code>/move-tickets</code></td><td>Ticket CRUD, barcode scan entry, transfer tickets between agents</td><td>Active</td></tr>
+      <tr><td><b>agent</b></td><td><code>/agents</code>, <code>/agents/:id</code></td><td>Agent CRUD, per-agent ticket list, Excel export</td><td>Active</td></tr>
+      <tr><td><b>category</b></td><td><code>/category</code></td><td>Draw-category (draw date) management</td><td>Active</td></tr>
+      <tr><td><b>auth</b></td><td><code>/auth/login</code></td><td>Email/password login, token cookie</td><td>Active</td></tr>
+      <tr><td><b>user</b></td><td><code>/users</code>, <code>/doctors/:id</code></td><td>Admin users &amp; roles — hidden from sidebar; route name is template leftover</td><td>⚠ Review</td></tr>
+      <tr><td><b>profile</b></td><td><code>/profile</code></td><td>Profile page — hidden from sidebar, duplicates auth service</td><td>⚠ Review</td></tr>
+    </table>
+
+    <h3>Code size by module (TS/TSX lines)</h3>
+    <div class="bar-row"><span>dashboard</span><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div><span class="val">2,672</span></div>
+    <div class="bar-row"><span>agent</span><div class="bar-track"><div class="bar-fill" style="width:85%"></div></div><span class="val">2,271</span></div>
+    <div class="bar-row"><span>tickets</span><div class="bar-track"><div class="bar-fill" style="width:68%"></div></div><span class="val">1,826</span></div>
+    <div class="bar-row"><span>user</span><div class="bar-track"><div class="bar-fill" style="width:50%"></div></div><span class="val">1,346</span></div>
+    <div class="bar-row"><span>category</span><div class="bar-track"><div class="bar-fill" style="width:31%"></div></div><span class="val">815</span></div>
+    <div class="bar-row"><span>layout</span><div class="bar-track"><div class="bar-fill" style="width:12%"></div></div><span class="val">321</span></div>
+    <div class="bar-row"><span>auth</span><div class="bar-track"><div class="bar-fill" style="width:8%"></div></div><span class="val">209</span></div>
+    <div class="bar-row"><span>profile</span><div class="bar-track"><div class="bar-fill" style="width:7%"></div></div><span class="val">181</span></div>
+    <div class="bar-row"><span>shared + app</span><div class="bar-track"><div class="bar-fill" style="width:12%"></div></div><span class="val">332</span></div>
+    <p class="muted" style="margin-top:8px">Largest files: <code>agent/pages/detail.tsx</code> (1,437 lines) and <code>dashboard/components/result_tab/index.tsx</code> (1,414 lines) — 28% of all code in 2 files.</p>
+  </section>
+
+  <!-- ARCHITECTURE -->
+  <section>
+    <h2>Architecture &amp; data flow</h2>
+    <p>Every module follows the same pattern — <code>pages → components → hooks → service → shared CRUD → API</code> — which keeps behaviour predictable across features:</p>
+    <div class="flow">
+      <div class="box"><b>Page</b><span>screen + AntD forms/tables</span></div><span class="arrow">→</span>
+      <div class="box"><b>Controller hook</b><span>UI state, handlers</span></div><span class="arrow">→</span>
+      <div class="box"><b>Query hook</b><span>TanStack useQuery / useMutation</span></div><span class="arrow">→</span>
+      <div class="box"><b>Module service</b><span>e.g. tickets_service</span></div><span class="arrow">→</span>
+      <div class="box"><b>baseCrud + Axios</b><span>shared CRUD, auth interceptor</span></div><span class="arrow">→</span>
+      <div class="box"><b>Backend API</b><span>REST, Bearer token cookie</span></div>
+    </div>
+    <div class="grid2" style="margin-top:16px">
+      <div>
+        <h3 style="margin-top:0">Strengths</h3>
+        <ul style="margin-left:18px; color:#334155">
+          <li>Centralized API layer — one Axios instance handles auth + 401 redirect everywhere</li>
+          <li>Generic <code>apiService(endpoint)</code> CRUD factory reused by all modules</li>
+          <li>Lazy-loaded routes and a consistent module template (table/grid/modal/delete-confirm)</li>
+          <li>Responsive layout: desktop sidebar collapses to a mobile drawer</li>
+          <li>Working barcode scanning, ticket transfer, and Excel export</li>
+        </ul>
+      </div>
+      <div>
+        <h3 style="margin-top:0">Weaknesses</h3>
+        <ul style="margin-left:18px; color:#334155">
+          <li>Modules were copy-pasted from one another instead of sharing components</li>
+          <li>Response types are loosely typed (<code>any</code> used 167 times in code, 144 lint hits)</li>
+          <li>Query cache effectively disabled (<code>staleTime/gcTime: 0</code>, refetch always)</li>
+          <li>Route guard only checks that a token cookie exists — no role-based access in UI</li>
+          <li>Two very large page files concentrate most business logic</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- HEALTH -->
+  <section>
+    <h2>Project health check</h2>
+    <div class="grid2">
+      <div>
+        <h3 style="margin-top:0">Build &amp; lint</h3>
+        <ul class="stat-list">
+          <li><span>Production build (<code>tsc + vite build</code>)</span><span class="g">✓ Passing</span></li>
+          <li><span>ESLint problems</span><span class="r">189 (185 errors, 4 warnings)</span></li>
+          <li><span>Files with issues</span><span class="r">66 of 105</span></li>
+          <li><span>Automated tests</span><span class="r">None</span></li>
+          <li><span><code>console.log</code> left in code</span><span class="r">10 occurrences</span></li>
+          <li><span>TODO / FIXME markers</span><span>0</span></li>
+        </ul>
+      </div>
+      <div>
+        <h3 style="margin-top:0">Lint breakdown by rule</h3>
+        <ul class="stat-list">
+          <li><span><code>no-explicit-any</code> — untyped code</span><b>144</b></li>
+          <li><span><code>no-unused-vars</code> — dead code</span><b>26</b></li>
+          <li><span><code>react-refresh/only-export-components</code></span><b>9</b></li>
+          <li><span><code>react-hooks/exhaustive-deps</code> (warnings)</span><b>4</b></li>
+          <li><span><code>react-hooks/refs</code> + <code>set-state-in-effect</code></span><b>5</b></li>
+          <li><span>Other</span><b>1</b></li>
+        </ul>
+      </div>
+    </div>
+    <h3>Performance &amp; assets</h3>
+    <ul class="stat-list">
+      <li><span>Main JS bundle</span><b>1.20 MB (356 KB gzipped)</b> — above the 500 KB warning threshold</li>
+      <li><span>Output size (<code>dist/</code>)</span><b>11 MB</b></li>
+      <li><span>Largest asset: <code>cover.jpg</code></span><b>7.5 MB</b> — should be compressed/resized</li>
+      <li><span>Logo PNG (also used as favicon)</span><b>646 KB</b></li>
+      <li><span>Lazy loading</span><span>Configured, but defeated — module <code>index.ts</code> files re-export pages statically</span></li>
+      <li><span>PWA manifest</span><span><code>/manifest.json</code> linked in HTML but missing from <code>public/</code> (404)</span></li>
+    </ul>
+    <h3>Repository</h3>
+    <ul class="stat-list">
+      <li><span>Commits</span><b>24</b> (10 Jun 2026 → 17 Dec 2026), single author, branch <code>main</code> only</li>
+      <li><span>Commit message quality</span><span>Mostly “Fix some” / “Fix” — hard to audit history</span></li>
+      <li><span>Secrets/config</span><span><code>.env</code> committed to git; image URL hardcodes a LAN IP (<code>192.168.2.13</code>)</span></li>
+      <li><span>README</span><span>Still the default Vite template text — no project documentation</span></li>
+    </ul>
+  </section>
+
+  <!-- ISSUES -->
+  <section>
+    <h2>Issues register</h2>
+    <p class="muted" style="margin-bottom:12px">Use the filters to view by severity. <b>Critical/High</b> items should be fixed before the next production deployment.</p>
+    <div class="filters" id="filters">
+      <button class="active" data-f="all">All</button>
+      <button data-f="crit">Critical</button>
+      <button data-f="high">High</button>
+      <button data-f="med">Medium</button>
+      <button data-f="low">Low</button>
+    </div>
+    <table id="issues">
+      <tr><th style="width:6%">ID</th><th style="width:12%">Severity</th><th>Issue</th><th style="width:26%">Location</th><th style="width:26%">Recommendation</th></tr>
+      <tr data-sev="crit"><td>BUG-01</td><td><span class="sev crit">CRITICAL</span></td><td><b>Wrong API environment always selected.</b> <code>VITE_IS_PRODUCTION="false"</code> is a truthy string, so the production URL is always used. Currently masked because both URLs are <code>localhost</code>.</td><td><code>src/app/api/axios.ts:5</code>, auth services</td><td>Compare explicitly: <code>import.meta.env.VITE_IS_PRODUCTION === "true"</code></td></tr>
+      <tr data-sev="crit"><td>BUG-02</td><td><span class="sev crit">CRITICAL</span></td><td><b>Undeclared dependencies.</b> <code>zod</code> and <code>@ant-design/icons</code> are imported but absent from <code>package.json</code> — they only resolve as transitive deps and can break on a fresh install/upgrade.</td><td><code>shared/schemes/api_response.ts</code>, 24 files</td><td>Add both to <code>dependencies</code>; remove unused <code>cors</code></td></tr>
+      <tr data-sev="high"><td>BUG-03</td><td><span class="sev high">HIGH</span></td><td><b>Ticket “view” navigates to the wrong page.</b> Ticket controller sends users to <code>/doctors/:id</code> (template leftover).</td><td><code>tickets/hooks/useTicketController.ts:46</code></td><td>Point to the ticket/agent detail route</td></tr>
+      <tr data-sev="high"><td>DEBT-01</td><td><span class="sev high">HIGH</span></td><td><b>48 stale compiled <code>.js</code> files tracked in git</b> next to their <code>.ts/.tsx</code> sources — causes duplicate-module and broken code-splitting warnings.</td><td>Throughout <code>src/modules/**</code></td><td>Delete all generated <code>.js</code> files; add <code>*.js</code> guard for <code>src</code> if needed</td></tr>
+      <tr data-sev="high"><td>DEBT-02</td><td><span class="sev high">HIGH</span></td><td><b>Winner pages swapped.</b> <code>SeeWinner</code> is imported from <code>check_winner.tsx</code> and the file contents are opposite to their names — any future edit risks changing the wrong screen.</td><td><code>dashboard/routes/routes.tsx</code></td><td>Rename files/components to match, fix imports</td></tr>
+      <tr data-sev="med"><td>DEBT-03</td><td><span class="sev med">MEDIUM</span></td><td><b>Template leftovers:</b> doctor/clinic assets, city/township services, grid columns rendering <code>profile_photo</code>/<code>specialization</code> in ticket &amp; category lists; duplicate auth service in <code>profile/</code>.</td><td><code>assets/</code>, <code>shared/service/master/</code>, grid components</td><td>Remove unused assets/services; delete duplicate service</td></tr>
+      <tr data-sev="med"><td>DEBT-04</td><td><span class="sev med">MEDIUM</span></td><td><b>Copy-paste modules.</b> agent/category/tickets/user repeat near-identical table/grid/modal/hook code (even reusing <code>useCustomerController</code> names), so every bug fix must be applied 4×.</td><td><code>src/modules/{agent,category,tickets,user}</code></td><td>Extract shared CRUD table/modal components into <code>shared/</code></td></tr>
+      <tr data-sev="med"><td>DEBT-05</td><td><span class="sev med">MEDIUM</span></td><td><b>God files &amp; commented-out code</b> — two files hold 28% of the codebase; ~180 lines of dead commented code in <code>check_winner.tsx</code>; dashboard service fires a POST whose error is swallowed before a GET.</td><td><code>agent/pages/detail.tsx</code>, <code>result_tab</code>, <code>dashboard/service</code></td><td>Split into smaller components/hooks; delete commented code; fix result service</td></tr>
+      <tr data-sev="med"><td>QUAL-01</td><td><span class="sev med">MEDIUM</span></td><td><b>Weak typing:</b> 144 <code>any</code> lint errors, 167 <code>any</code> occurrences, response interfaces padded with optional <code>any</code> fields. API contract changes won't be caught by the compiler.</td><td>Project-wide</td><td>Type API responses properly per-module; enable stricter TS checks gradually</td></tr>
+      <tr data-sev="med"><td>QUAL-02</td><td><span class="sev med">MEDIUM</span></td><td><b>No tests.</b> Winner-checking and ticket-transfer logic are money-critical paths with zero automated coverage.</td><td>Whole project</td><td>Add Vitest + unit tests for winner/transfer logic first</td></tr>
+      <tr data-sev="low"><td>PERF-01</td><td><span class="sev low">LOW</span></td><td><b>Oversized assets &amp; bundle:</b> 7.5 MB cover image, 646 KB logo-as-favicon, 1.2 MB main JS chunk; lazy routes defeated by static re-exports; missing <code>manifest.json</code>.</td><td><code>assets/</code>, module <code>index.ts</code> files, <code>public/</code></td><td>Compress images, add real manifest/icons, fix re-exports</td></tr>
+      <tr data-sev="low"><td>SEC-01</td><td><span class="sev low">LOW</span></td><td><b>Config hygiene:</b> <code>.env</code> committed with a LAN IP; route guard checks token existence only (no expiry/role UI gating); placeholder external avatar image.</td><td><code>.env</code>, <code>prevent_route</code>, layout header</td><td>Gitignore <code>.env</code>, add <code>.env.example</code>, gate menu by role if backend supports it</td></tr>
+    </table>
+  </section>
+
+  <!-- ROADMAP -->
+  <section>
+    <h2>Recommended next steps</h2>
+    <div class="phase">
+      <span class="when">~½ day</span>
+      <h4>Phase 1 — Quick wins (do first)</h4>
+      <ul>
+        <li>Fix <code>VITE_IS_PRODUCTION</code> check (BUG-01) and declare <code>zod</code> + <code>@ant-design/icons</code> (BUG-02)</li>
+        <li>Delete the 48 stale <code>.js</code> files; fix ticket navigation to <code>/doctors/:id</code> (BUG-03)</li>
+        <li>Remove <code>console.log</code>s, commit <code>.env.example</code> instead of <code>.env</code></li>
+      </ul>
+    </div>
+    <div class="phase">
+      <span class="when">1–2 days</span>
+      <h4>Phase 2 — Cleanup</h4>
+      <ul>
+        <li>Remove template leftovers (doctor assets, master services, duplicate profile auth service); rename swapped winner pages</li>
+        <li>Compress <code>cover.jpg</code>/logo, add missing <code>public/manifest.json</code>, fix lazy-load re-exports</li>
+        <li>Write a real README: setup, env vars, backend endpoint, deployment</li>
+      </ul>
+    </div>
+    <div class="phase">
+      <span class="when">3–5 days</span>
+      <h4>Phase 3 — Refactor &amp; safety</h4>
+      <ul>
+        <li>Extract shared CRUD table/modal components from the 4 copy-pasted modules</li>
+        <li>Split the two 1,400-line files; properly type API responses module by module</li>
+        <li>Add unit tests for winner-checking and ticket-transfer; enable sensible Query caching</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- CONCLUSION -->
+  <section>
+    <h2>Conclusion</h2>
+    <p>
+      Shwe Latt is a <b>working, feature-complete admin system</b> with a sound basic architecture and
+      a clean production build. Its problems are concentrated and fixable: one configuration bug,
+      two missing dependencies, a layer of template debris, and copy-paste duplication.
+      Completing Phases 1–2 (≈2 days) removes the deployment risks; Phase 3 (≈1 week) makes the
+      codebase comfortable to extend. Until Phase 1 is done, <b>production deployments should be
+      treated with caution</b> — the app may silently call the wrong API environment.
+    </p>
+  </section>
+
+  <footer>
+    Generated 18 Dec 2026 · Scope: <code>frontend/</code> only · Backend API (<code>localhost:3000/api</code>) not audited ·
+    Figures verified from source, ESLint JSON output, git history, and a production build on this date.
+  </footer>
+</div>
+
+<button class="print-btn" onclick="window.print()">⎙ Print / Save PDF</button>
+<script>
+  document.querySelectorAll('#filters button').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      document.querySelectorAll('#filters button').forEach(function(b){ b.classList.remove('active'); });
+      btn.classList.add('active');
+      var f = btn.dataset.f;
+      document.querySelectorAll('#issues tr[data-sev]').forEach(function(row){
+        row.style.display = (f === 'all' || row.dataset.sev === f) ? '' : 'none';
+      });
+    });
+  });
+</script>
+</body>
+</html>

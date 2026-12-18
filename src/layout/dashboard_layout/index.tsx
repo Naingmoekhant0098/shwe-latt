@@ -15,7 +15,6 @@ import type { MenuProps } from "antd";
 import { Outlet, useNavigate, useLocation } from "react-router-dom";
 import {
   DashboardOutlined,
-  UserOutlined,
   CalendarOutlined,
   TeamOutlined,
   MenuOutlined,
@@ -24,6 +23,7 @@ import {
   LogoutOutlined,
   ExclamationCircleOutlined,
   DownOutlined,
+  BarChartOutlined,
 } from "@ant-design/icons";
 
 import logo from "../../assets/logo/logo.png";
@@ -116,7 +116,17 @@ const DashboardLayout = () => {
       key: "agents",
       icon: <TeamOutlined />,
     },
-     
+    {
+      label: "အစီရင်ခံစာများ",
+      key: "reports-group",
+      icon: <BarChartOutlined />,
+      children: [
+        { label: "ရောင်းချသူများ", key: "reports/sellers" },
+        { label: "မဲဖွင့်ရက် အကျဉ်းချုပ်", key: "reports/draw-summary" },
+        { label: "အကြီးဆုံး ပေါက်ဂဏန်း", key: "reports/biggest-winning-number" },
+        { label: "အကြီးဆုံး အနိုင်ရသူ", key: "reports/biggest-winner" },
+      ],
+    },
     {
       label: "ထွက်မည်",
       key: "logout",
@@ -125,7 +135,9 @@ const DashboardLayout = () => {
     },
   ];
 
-  const currentPathKey = location.pathname.split("/")[1] || "";
+  const currentPathKey = location.pathname.startsWith("/reports")
+    ? location.pathname.slice(1)
+    : location.pathname.split("/")[1] || "";
 
   const sidebarContent = (
     <div className="flex flex-col h-full justify-between">
@@ -185,7 +197,11 @@ const DashboardLayout = () => {
             paddingLeft: 12,
             paddingRight: 12,
           }}
+          defaultOpenKeys={["reports-group"]}
           onClick={({ key }) => {
+            if (key === "reports-group") {
+              return;
+            }
             if (key === "logout") {
               setDrawerOpen(false);
               showLogoutConfirm();

@@ -7,6 +7,7 @@ import { agentRoutes } from "../../modules/agent";
 
 import { ticketRoutes } from "../../modules/tickets";
 import { categoryRoutes } from "../../modules/category";
+import { reportRoutes } from "../../modules/report";
 import ProtectedRoute from "../../shared/components/prevent_route";
 import { profileRoutes } from "../../modules/profile/routes/routes";
 export const routes = [
@@ -22,6 +23,7 @@ export const routes = [
           ...userRoutes,
           ...agentRoutes,
           ...ticketRoutes,
+          ...reportRoutes,
           ...profileRoutes
         ],
       },
